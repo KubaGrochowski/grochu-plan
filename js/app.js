@@ -288,12 +288,12 @@
       todoBuilt = true;
       v.innerHTML = `
         <div class="card hero" id="hero"></div>
+        <div class="seg filters" id="filters" style="--n:4;--i:0">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
+        <div id="tlist"></div>
         <form class="quick" id="quick" autocomplete="off">
           <div class="quick-w">${I.plus}<input class="inp" id="quick-in" placeholder="Nowe zadanie, np. „siłownia jutro 18:00”" enterkeyhint="done" maxlength="200"></div>
           <button class="go" type="submit" aria-label="Dodaj">${I.send}</button>
-        </form>
-        <div class="seg filters" id="filters" style="--n:4;--i:0">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
-        <div id="tlist"></div>`;
+        </form>`;
       const qi = $('#quick-in'), qf = $('#quick');
       qi.addEventListener('input', () => qf.classList.toggle('has', !!qi.value.trim()));
       qf.addEventListener('submit', e => {
@@ -995,7 +995,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 5</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 6</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });

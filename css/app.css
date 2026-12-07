@@ -197,7 +197,12 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .hero-t p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
 .hero-t p em { font-style: normal; color: var(--ice); font-weight: 600; }
 
-.quick { display: flex; gap: 8px; margin: 14px 0 4px; }
+.quick { display: flex; gap: 8px; margin: auto 0 0; padding-top: 16px; position: sticky; bottom: 0; z-index: 6; }
+/* pole „Nowe zadanie” zawsze na dole widoku To do, tuż nad paskiem z zakładkami */
+#v-todo { display: flex; flex-direction: column; padding-bottom: calc(var(--sab) + 96px); scroll-padding-bottom: 80px; }
+#v-todo > * { flex-shrink: 0; }
+#v-todo > #tlist { padding-bottom: 6px; }
+.quick::before { content: ''; position: absolute; left: -16px; right: -16px; top: -6px; bottom: calc(-1 * (var(--sab) + 110px)); z-index: -1; background: linear-gradient(180deg, rgba(5, 8, 15, 0), rgba(5, 8, 15, .96) 22px); pointer-events: none; }
 .quick .inp { flex: 1; min-width: 0; background: var(--card); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding-left: 46px; }
 .quick-w { position: relative; flex: 1; display: flex; }
 .quick-w > svg { position: absolute; z-index: 2; left: 15px; top: 50%; transform: translateY(-50%); color: var(--blue); pointer-events: none; transition: transform .4s var(--spring); }
