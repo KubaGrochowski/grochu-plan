@@ -70,7 +70,7 @@
   state.todos ||= []; state.cfg ||= {};
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) { } };
   const save = () => { persist(); Cloud.changed(); };
-  const ui = { tab: 'todo', filter: state.cfg.filter || 'today', doneOpen: true, month: monthKey(new Date()), sel: todayS() };
+  const ui = { tab: 'todo', filter: ['today', 'planned', 'done'].includes(state.cfg.filter) ? state.cfg.filter : 'today', doneOpen: true, month: monthKey(new Date()), sel: todayS() };
 
   /* ================= drobiazgi UI ================= */
   function toast(msg, { err = false, action = null, ms = 3200 } = {}) {
@@ -270,7 +270,7 @@
   }
 
   /* ================= TO DO ================= */
-  const FILTERS = [['today', 'Dziś'], ['all', 'Wszystkie'], ['planned', 'Plan'], ['done', 'Zrobione']];
+  const FILTERS = [['today', 'Dziś'], ['planned', 'Plan'], ['done', 'Zrobione']];
   const sortTasks = (a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '99').localeCompare(b.time || '99') || (b.prio || 0) - (a.prio || 0) || a.created - b.created;
   const doneDay = t => t.doneAt ? ymd(new Date(t.doneAt)) : null;
   const linkedHrefs = () => new Set(state.todos.filter(t => t.ev?.href).map(t => t.ev.href));
@@ -288,7 +288,7 @@
       todoBuilt = true;
       v.innerHTML = `
         <div class="card hero" id="hero"></div>
-        <div class="seg filters" id="filters" style="--n:4;--i:0">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
+        <div class="seg filters" id="filters" style="--n:3;--i:0">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
         <div id="tlist"></div>
         <form class="quick" id="quick" autocomplete="off">
           <div class="quick-w">${I.plus}<input class="inp" id="quick-in" placeholder="Nowe zadanie, np. „siłownia jutro 18:00”" enterkeyhint="done" maxlength="200"></div>
@@ -305,7 +305,7 @@
         state.todos.push(t); save();
         qi.value = ''; qf.classList.remove('has');
         vib(8);
-        if (ui.filter === 'done' || (ui.filter === 'today' && t.due && t.due > todayS())) setFilter(t.due && t.due > todayS() ? 'planned' : 'all');
+        if (ui.filter === 'done' || (ui.filter === 'today' && t.due && t.due > todayS())) setFilter('planned');
         renderHero(); renderList({ fresh: t.id });
       });
       $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { vib(); setFilter(b.dataset.f); } });
@@ -391,20 +391,11 @@
       html = group('Zaległe', open.filter(x => x.due && x.due < t), { warn: true })
         + group('Na dziś', open.filter(x => x.due === t), { showDate: false })
         + doneGroup(done.filter(x => doneDay(x) === t && (!x.due || x.due <= t)));
-      if (!open.some(x => x.due && x.due <= t) && !done.some(x => doneDay(x) === t)) html = empty('Nic na dziś', 'Wpisz zadanie powyżej — trafi na dzisiejszą listę.');
-    } else if (ui.filter === 'all') {
-      const later = open.filter(x => x.due && x.due > addDays(t, 1));
-      html = group('Zaległe', open.filter(x => x.due && x.due < t), { warn: true })
-        + group('Dziś', open.filter(x => x.due === t), { showDate: false })
-        + group('Jutro', open.filter(x => x.due === addDays(t, 1)), { showDate: false })
-        + group('Później', later)
-        + group('Bez terminu', open.filter(x => !x.due))
-        + doneGroup(done);
-      if (!td.length) html = empty('Lista jest pusta', 'Dodaj pierwsze zadanie przyciskiem + albo polem powyżej.');
+      if (!open.some(x => x.due && x.due <= t) && !done.some(x => doneDay(x) === t)) html = empty('Nic na dziś', 'Wpisz zadanie na dole — trafi na dzisiejszą listę.');
     } else if (ui.filter === 'planned') {
       const dated = open.filter(x => x.due && x.due >= t);
       const days = [...new Set(dated.map(x => x.due))];
-      html = group('Zaległe', open.filter(x => x.due && x.due < t), { warn: true }) + days.map(d => group(relDay(d), dated.filter(x => x.due === d), { showDate: false })).join('');
+      html = group('Zaległe', open.filter(x => x.due && x.due < t), { warn: true }) + days.map(d => group(relDay(d), dated.filter(x => x.due === d), { showDate: false })).join('') + group('Bez terminu', open.filter(x => !x.due));
       if (!html) html = empty('Brak zaplanowanych', 'Zadania z terminem pojawią się tutaj, ułożone dzień po dniu.');
     } else {
       const days = [...new Set(done.map(doneDay))];
@@ -529,7 +520,7 @@
           if (isNew && cal.conn === true && x.due) { state.cfg.taskToCal = wantCal; }
           save(); sh.close(); vib(10);
           if (isNew && ui.tab === 'todo') {
-            if (ui.filter === 'done' || (ui.filter === 'today' && (!x.due || x.due > todayS()))) setFilter(x.due ? 'planned' : 'all');
+            if (ui.filter === 'done' || (ui.filter === 'today' && (!x.due || x.due > todayS()))) setFilter('planned');
           }
           refreshAll(isNew ? x.id : null);
           await syncTaskEvent(x, wantCal && !!x.due);
@@ -995,7 +986,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 6</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 7</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });
