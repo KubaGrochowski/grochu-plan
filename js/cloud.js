@@ -1,4 +1,4 @@
-/* Plancker — konto i synchronizacja zadań z Supabase (logowanie e-mailem i hasłem, Realtime) + wywołania funkcji ical.
+/* Grochu Plan — konto i synchronizacja zadań z Supabase (logowanie e-mailem i hasłem, Realtime) + wywołania funkcji ical.
    Bez zewnętrznych bibliotek: Supabase Auth (GoTrue), REST (PostgREST) i Edge Functions przez fetch.
 
    Zadania: stan jest spłaszczany do elementów (zadanie, ustawienia). Każdy element ma znacznik czasu ostatniej zmiany;

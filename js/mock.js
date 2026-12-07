@@ -1,4 +1,4 @@
-/* Plancker — atrapa kalendarza iCloud tylko do podglądu lokalnego (localhost?local). Na produkcji nic nie robi. */
+/* Grochu Plan — atrapa kalendarza iCloud tylko do podglądu lokalnego (localhost?local). Na produkcji nic nie robi. */
 (() => {
   if (!window.Cloud?.LOCAL) return;
   const DAY = 864e5;

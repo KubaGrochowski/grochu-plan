@@ -1,4 +1,4 @@
-/* Plancker — To do + Kalendarz iPhone'a (iCloud). Czysty JS, bez bibliotek. */
+/* Grochu Plan — To do + Kalendarz iPhone'a (iCloud). Czysty JS, bez bibliotek. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -943,7 +943,7 @@
         <p class="note">Aplikacja łączy się z <b>Kalendarzem iCloud</b> — tym samym, który masz na iPhonie. Apple wymaga do tego specjalnego <b>hasła do aplikacji</b> (nie podawaj zwykłego hasła Apple ID).</p>
         <ol class="steps">
           <li>Otwórz <a href="https://account.apple.com/account/manage" target="_blank" rel="noopener">account.apple.com</a> i zaloguj się.</li>
-          <li>Wejdź w <b>Logowanie i bezpieczeństwo → Hasła do aplikacji</b>, kliknij <b>+</b> i nazwij je „Plancker”.</li>
+          <li>Wejdź w <b>Logowanie i bezpieczeństwo → Hasła do aplikacji</b>, kliknij <b>+</b> i nazwij je „Grochu Plan”.</li>
           <li>Skopiuj hasło (wygląda jak <b>abcd-efgh-ijkl-mnop</b>) i wklej poniżej razem ze swoim Apple ID.</li>
           <li>Na iPhonie: <b>Ustawienia → [Twoje imię] → iCloud → Kalendarze</b> muszą być włączone.</li>
         </ol>
@@ -997,7 +997,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Plancker · wersja 1</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 2</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });

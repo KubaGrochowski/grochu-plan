@@ -1,4 +1,4 @@
--- Plancker — jednorazowa konfiguracja bazy (Supabase → SQL Editor → New query → wklej → Run).
+-- Grochu Plan — jednorazowa konfiguracja bazy (Supabase → SQL Editor → New query → wklej → Run).
 -- Ten sam projekt co Habbitcker / Foodcker / Traincker / Grochu life, więc konto (e-mail + hasło) jest wspólne.
 -- Zadania (To do) trzymamy we wspólnej tabeli life_data (sekcja 'todo') — tworzy ją setup.sql z Grochu life;
 -- poniżej jest na wszelki wypadek ta sama definicja (if not exists).

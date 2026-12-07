@@ -1,4 +1,4 @@
-# Plancker
+# Grochu Plan
 
 Zadania (To do) i kalendarz iPhone'a w jednej aplikacji. Ciemny motyw, błękitne akcenty, dużo animacji.
 Czysty HTML/CSS/JS bez budowania, PWA (można dodać do ekranu głównego iPhone'a).
