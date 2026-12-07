@@ -348,9 +348,11 @@
     const st = todayStats();
     const pct = st.total ? st.done / st.total : 0;
     const C = 2 * Math.PI * 31;
+    // bez zadań na dziś karta postępu znika (użytkownik nie chce komunikatu „Czysty dzień”)
+    if (!st.total) { h.hidden = true; h.innerHTML = ''; renderHero.lastPct = null; return; }
+    if (h.hidden) { h.hidden = false; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = 'rise .55s var(--ease) both'; }
     let head, sub;
-    if (!st.total) { head = 'Czysty dzień'; sub = 'Na dziś nie ma zadań. Dodaj coś albo odpocznij.'; }
-    else if (st.done === st.total) { head = 'Wszystko zrobione!'; sub = `Zamknięte <em>${st.total}</em> ${st.total === 1 ? 'zadanie' : st.total < 5 ? 'zadania' : 'zadań'} na dziś.`; }
+    if (st.done === st.total) { head = 'Wszystko zrobione!'; sub = `Zamknięte <em>${st.total}</em> ${st.total === 1 ? 'zadanie' : st.total < 5 ? 'zadania' : 'zadań'} na dziś.`; }
     else {
       const n = st.open[0];
       head = `Zostało ${st.total - st.done} z ${st.total}`;
@@ -997,7 +999,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 3</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 4</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });

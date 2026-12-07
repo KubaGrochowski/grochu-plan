@@ -1,13 +1,13 @@
 /* Grochu Plan — service worker: aplikacja otwiera się bez internetu. Dane zadań są w localStorage i w Supabase. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `plancker-${VERSION}`;
 const SHELL = [
   './',
   'index.html',
-  'css/app.css?v=3',
-  'js/cloud.js?v=3',
-  'js/mock.js?v=3',
-  'js/app.js?v=3',
+  'css/app.css?v=4',
+  'js/cloud.js?v=4',
+  'js/mock.js?v=4',
+  'js/app.js?v=4',
   'manifest.webmanifest',
   'icons/favicon.png',
   'icons/icon-192.png',
