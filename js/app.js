@@ -997,7 +997,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 2</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 3</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });
