@@ -181,19 +181,19 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .empty p { margin: 0; font-size: 14.5px; line-height: 1.45; }
 
 /* ---------- To do ---------- */
-.hero { display: flex; align-items: center; gap: 18px; padding: 18px 20px; margin-top: 4px; overflow: hidden; }
+.hero { display: flex; align-items: center; gap: 14px; padding: 13px 16px; margin-top: 4px; overflow: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--grad-soft); opacity: .9; pointer-events: none; }
 .hero::after { content: ''; position: absolute; width: 180px; height: 180px; right: -60px; top: -90px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .16), transparent 65%); pointer-events: none; }
-.ring { position: relative; width: 74px; height: 74px; flex: none; }
+.ring { position: relative; width: 60px; height: 60px; flex: none; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .ring .bg { stroke: rgba(130, 175, 255, .15); }
 .ring .fg { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset 1s var(--ease); filter: drop-shadow(0 0 6px rgba(61, 178, 255, .7)); }
-.ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
-.ring b small { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 1px; }
+.ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; letter-spacing: -.03em; }
+.ring b small { font-size: 10px; color: var(--muted); font-weight: 600; margin-left: 1px; }
 .ring.full { animation: ringpop .8s var(--spring); }
 @keyframes ringpop { 40% { transform: scale(1.12); } }
 .hero-t { position: relative; min-width: 0; }
-.hero-t h2 { margin: 0; font-size: 20px; letter-spacing: -.03em; font-weight: 750; }
+.hero-t h2 { margin: 0; font-size: 18px; letter-spacing: -.03em; font-weight: 750; }
 .hero-t p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.35; }
 .hero-t p em { font-style: normal; color: var(--ice); font-weight: 600; }
 

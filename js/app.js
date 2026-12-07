@@ -353,14 +353,10 @@
     if (h.hidden) { h.hidden = false; h.style.animation = 'none'; void h.offsetWidth; h.style.animation = 'rise .55s var(--ease) both'; }
     let head, sub;
     if (st.done === st.total) { head = 'Wszystko zrobione!'; sub = `Zamknięte <em>${st.total}</em> ${st.total === 1 ? 'zadanie' : st.total < 5 ? 'zadania' : 'zadań'} na dziś.`; }
-    else {
-      const n = st.open[0];
-      head = `Zostało ${st.total - st.done} z ${st.total}`;
-      sub = n ? `Następne: <em>${esc(n.title)}</em>${n.time ? ' o ' + n.time : n.due < todayS() ? ' (zaległe)' : ''}` : '';
-    }
+    else { head = `Zostało ${st.total - st.done} z ${st.total}`; sub = ''; }
     const prev = h.querySelector('.fg');
     const prevOff = prev ? prev.style.strokeDashoffset : C;
-    h.innerHTML = `<div class="ring ${pct === 1 && st.total ? 'full' : ''}"><svg viewBox="0 0 74 74"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#79D3FF"/><stop offset="1" stop-color="#2A6FFF"/></linearGradient></defs><circle class="bg" cx="37" cy="37" r="31" fill="none" stroke-width="7"/><circle class="fg" cx="37" cy="37" r="31" fill="none" stroke-width="7" stroke-dasharray="${C}" style="stroke-dashoffset:${prevOff}"/></svg><b>${Math.round(pct * 100)}<small>%</small></b></div><div class="hero-t"><h2>${head}</h2><p>${sub}</p></div>`;
+    h.innerHTML = `<div class="ring ${pct === 1 && st.total ? 'full' : ''}"><svg viewBox="0 0 74 74"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#79D3FF"/><stop offset="1" stop-color="#2A6FFF"/></linearGradient></defs><circle class="bg" cx="37" cy="37" r="31" fill="none" stroke-width="7"/><circle class="fg" cx="37" cy="37" r="31" fill="none" stroke-width="7" stroke-dasharray="${C}" style="stroke-dashoffset:${prevOff}"/></svg><b>${Math.round(pct * 100)}<small>%</small></b></div><div class="hero-t"><h2>${head}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
     const fg = h.querySelector('.fg');
     requestAnimationFrame(() => requestAnimationFrame(() => { fg.style.strokeDashoffset = C * (1 - pct); }));
     const ring = h.querySelector('.ring');
@@ -999,7 +995,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 4</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 5</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });
