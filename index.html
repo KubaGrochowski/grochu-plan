@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05080F">
+<title>Plancker</title>
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plancker">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=1">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<section class="auth" id="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-brand"><img src="icons/icon-192.png" alt="" width="64" height="64"><h1>Plancker</h1><p>Zadania i kalendarz w jednym miejscu</p></div>
+    <div class="seg auth-seg" id="auth-seg" style="--n:2;--i:0">
+      <button type="button" data-auth="in" aria-pressed="true">Zaloguj się</button>
+      <button type="button" data-auth="up" aria-pressed="false">Załóż konto</button>
+    </div>
+    <form id="auth-form" novalidate>
+      <label class="field"><span>E-mail</span><input id="a-email" type="email" required autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+      <label class="field"><span>Hasło</span><input id="a-pass" type="password" required minlength="6" autocomplete="current-password"></label>
+      <label class="field" id="a-pass2-row" hidden><span>Powtórz hasło</span><input id="a-pass2" type="password" minlength="6" autocomplete="new-password"></label>
+      <p class="form-err" id="auth-err" role="alert" hidden></p>
+      <button class="btn primary wide" type="submit" id="a-submit">Zaloguj się</button>
+      <p class="auth-note">To samo konto co w Habbitcker, Foodcker i Traincker.</p>
+    </form>
+  </div>
+</section>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <div class="top-l">
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 class="title" id="title"><span>To do</span></h1>
+    </div>
+    <div class="top-r">
+      <button class="iconbtn sync" id="sync-btn" aria-label="Synchronizacja"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18 2.8v4h-4M6 21.2v-4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><i class="dot"></i></button>
+      <button class="iconbtn" id="settings-btn" aria-label="Ustawienia"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="view" id="v-todo" data-view="todo"></section>
+    <section class="view" id="v-cal" data-view="cal" hidden></section>
+  </main>
+
+  <nav class="dock" id="dock">
+    <div class="tabs" id="tabs" style="--i:0">
+      <i class="tabs-pill" aria-hidden="true"></i>
+      <button class="tab" data-tab="todo" aria-current="page"><svg viewBox="0 0 24 24" width="21" height="21"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12.2 2.8 2.8L16.2 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>To do</span></button>
+      <button class="tab" data-tab="cal"><svg viewBox="0 0 24 24" width="21" height="21"><rect x="3.5" y="5" width="17" height="15.5" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg><span>Kalendarz</span></button>
+    </div>
+    <button class="fab" id="fab" aria-label="Dodaj"><span class="fab-glow" aria-hidden="true"></span><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div id="sheets"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/cloud.js?v=1"></script>
+<script src="js/mock.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
