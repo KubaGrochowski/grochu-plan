@@ -209,6 +209,21 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .quick-w:focus-within > svg { transform: translateY(-50%) rotate(90deg) scale(1.1); }
 .quick .go { width: 50px; height: 50px; border-radius: 15px; flex: none; display: grid; place-items: center; background: var(--grad); color: #04121F; box-shadow: var(--glow); transform: scale(0); opacity: 0; transition: transform .45s var(--spring), opacity .25s; margin-left: -58px; }
 .quick.has .go { transform: none; opacity: 1; margin-left: 0; }
+.quick .inp { padding-right: 50px; }
+.qrep { position: absolute; z-index: 2; right: 6px; top: 50%; width: 38px; height: 38px; margin-top: -19px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); transition: color .25s, background .25s, transform .4s var(--spring), box-shadow .25s; }
+.qrep:active { transform: scale(.86); }
+.qrep.on { color: #04121F; background: var(--grad); box-shadow: 0 6px 16px -6px rgba(61, 178, 255, .9); }
+.qrep.on svg { animation: spin-in .55s var(--spring); }
+.quick.rep .qrep:not(.on) { color: var(--blue-2); }
+@keyframes spin-in { from { transform: rotate(-200deg) scale(.6); } }
+.qtag { position: absolute; left: 4px; bottom: calc(100% - 10px); display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 650; color: var(--ice); background: rgba(16, 40, 70, .92); border: 1px solid rgba(61, 178, 255, .45); box-shadow: 0 8px 22px -10px rgba(61, 178, 255, .8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: tag-in .45s var(--spring) both; }
+.qtag[hidden] { display: none; }
+.qtag > svg { color: var(--blue); }
+.qtag > span { padding-right: 4px; }
+.qtag .x { width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; color: var(--muted); background: rgba(130, 175, 255, .12); }
+.qtag.out { animation: tag-out .26s ease both; }
+@keyframes tag-in { from { opacity: 0; transform: translateY(10px) scale(.85); } }
+@keyframes tag-out { to { opacity: 0; transform: translateY(8px) scale(.9); } }
 .filters { margin: 12px 0 0; }
 
 .list { display: flex; flex-direction: column; gap: 8px; }
@@ -387,6 +402,19 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .quickdates button { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--blue-2); background: rgba(61, 178, 255, .1); border: 1px solid transparent; transition: transform .3s var(--spring), background .2s, border-color .2s; }
 .quickdates button:active { transform: scale(.9); }
 .quickdates button.on { border-color: rgba(61, 178, 255, .6); background: rgba(61, 178, 255, .2); color: #fff; }
+.opt.rep { gap: 10px; padding: 12px 14px; }
+.rep-h { display: flex; align-items: center; gap: 12px; }
+.rep-h > svg { color: var(--blue-2); flex: none; }
+.rep-h > .lbl { flex: 1; font-weight: 600; font-size: 15px; }
+.rep-h > .lbl small { display: block; font-weight: 500; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.rep-f, .rep-d { display: flex; gap: 6px; flex-wrap: wrap; }
+.rep-f button, .rep-d button { height: 34px; padding: 0 12px; border-radius: 11px; font-size: 13px; font-weight: 650; color: var(--muted); background: rgba(130, 175, 255, .08); border: 1px solid transparent; transition: transform .35s var(--spring), background .2s, color .2s, box-shadow .25s; white-space: nowrap; }
+.rep-f button:active, .rep-d button:active { transform: scale(.9); }
+.rep-f button[aria-pressed=true] { color: #04121F; background: var(--grad); box-shadow: 0 6px 16px -6px rgba(61, 178, 255, .9); }
+.rep-d { padding-top: 8px; }
+.rep-d button { flex: 1 1 0; min-width: 0; padding: 0; }
+.rep-d button[aria-pressed=true] { color: #fff; background: rgba(61, 178, 255, .22); border-color: rgba(61, 178, 255, .65); }
+.rep-note { margin-top: -2px; }
 .actions { display: flex; gap: 10px; margin-top: 16px; }
 .actions .btn { flex: 1; }
 .note { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 4px 4px 12px; }

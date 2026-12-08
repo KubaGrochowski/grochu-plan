@@ -37,6 +37,80 @@
   const shiftMonth = (mk, n) => { const d = mkToDate(mk); d.setMonth(d.getMonth() + n); return monthKey(d); };
   const gridStart = mk => { const d = mkToDate(mk); d.setDate(1 - ((d.getDay() + 6) % 7)); return d; };
 
+  /* ================= zadania powtarzalne ================= */
+  // rep = { f: 'daily' | 'workdays' | 'weekly' | 'monthly', days: [0..6] (weekly, 0 = niedziela), md: dzień miesiąca (monthly) }
+  const WD_ACC = ['niedzielę', 'poniedziałek', 'wtorek', 'środę', 'czwartek', 'piątek', 'sobotę'];
+  const WD_SH = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'];
+  const REP_F = [['daily', 'Codziennie'], ['workdays', 'Dni robocze'], ['weekly', 'Co tydzień'], ['monthly', 'Co miesiąc']];
+  const monOrder = d => (d + 6) % 7;
+  function repLabel(r) {
+    if (!r) return '';
+    if (r.f === 'daily') return 'codziennie';
+    if (r.f === 'workdays') return 'dni robocze';
+    if (r.f === 'monthly') return r.md ? `co miesiąc, ${r.md}.` : 'co miesiąc';
+    const d = [...(r.days || [])].sort((a, b) => monOrder(a) - monOrder(b));
+    if (d.length === 7) return 'codziennie';
+    if (d.length === 2 && d.includes(6) && d.includes(0)) return 'weekendy';
+    if (d.length === 5 && !d.includes(6) && !d.includes(0)) return 'dni robocze';
+    if (d.length === 1) return 'co ' + WD_ACC[d[0]];
+    return d.map(x => WD_SH[x]).join(', ');
+  }
+  function repHit(r, s) {
+    const d = parseYmd(s), wd = d.getDay();
+    if (r.f === 'daily') return true;
+    if (r.f === 'workdays') return wd > 0 && wd < 6;
+    if (r.f === 'weekly') return (r.days || []).includes(wd);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return d.getDate() === Math.min(r.md || 1, last);
+  }
+  // najbliższy termin zgodny z regułą: od `from` włącznie (incl) albo po nim
+  function nextDue(r, from, incl) {
+    if (r.f === 'monthly') {
+      const d = parseYmd(from);
+      for (let k = 0; k < 3; k++) {
+        const last = new Date(d.getFullYear(), d.getMonth() + k + 1, 0).getDate();
+        const c = ymd(new Date(d.getFullYear(), d.getMonth() + k, Math.min(r.md || d.getDate(), last)));
+        if (incl ? c >= from : c > from) return c;
+      }
+    }
+    let s = incl ? from : addDays(from, 1);
+    for (let i = 0; i < 8; i++) { if (repHit(r, s)) return s; s = addDays(s, 1); }
+    return s;
+  }
+  // uzupełnia regułę (dzień tygodnia / miesiąca) i dopasowuje termin
+  function fitRep(r, due) {
+    if (!r) return { rep: null, due };
+    const base = due || todayS();
+    const x = { f: r.f };
+    if (r.f === 'weekly') x.days = r.days?.length ? [...r.days] : [parseYmd(base).getDay()];
+    if (r.f === 'monthly') x.md = r.md || parseYmd(base).getDate();
+    return { rep: x, due: repHit(x, base) ? base : nextDue(x, base, true) };
+  }
+  // wybór reguły (arkusz zadania i pole „Nowe zadanie”)
+  const repPickerHtml = r => `<div class="rep-f">${[['', 'Nie'], ...REP_F].map(([k, l]) => `<button type="button" data-rf="${k}" aria-pressed="${(r?.f || '') === k}">${l}</button>`).join('')}</div>
+    <div class="collapse rep-dw ${r?.f === 'weekly' ? '' : 'shut'}"><div><div class="rep-d">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-rd="${i}" aria-pressed="${!!r?.days?.includes(i)}">${cap(WD_SH[i])}</button>`).join('')}</div></div></div>`;
+  function repPicker(root, r, defDay, onChange) {
+    let cur = r ? { f: r.f, days: [...(r.days || [])] } : null;
+    const paint = () => {
+      $$('[data-rf]', root).forEach(b => b.setAttribute('aria-pressed', (cur?.f || '') === b.dataset.rf));
+      $$('[data-rd]', root).forEach(b => b.setAttribute('aria-pressed', !!cur?.days.includes(+b.dataset.rd)));
+      $('.rep-dw', root).classList.toggle('shut', cur?.f !== 'weekly');
+    };
+    root.addEventListener('click', e => {
+      const a = e.target.closest('[data-rf]'), b = e.target.closest('[data-rd]');
+      if (!a && !b) return;
+      vib();
+      if (a) { const f = a.dataset.rf; cur = f ? { f, days: cur?.days?.length ? cur.days : [defDay()] } : null; }
+      else if (cur) {
+        const d = +b.dataset.rd, i = cur.days.indexOf(d);
+        if (i < 0) cur.days.push(d); else if (cur.days.length > 1) cur.days.splice(i, 1);
+        else b.animate([{ transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 260 });
+      }
+      paint(); onChange?.();
+    });
+    return { get: () => cur && (cur.f === 'weekly' ? { f: 'weekly', days: [...cur.days] } : { f: cur.f }) };
+  }
+
   /* ================= ikony ================= */
   const I = {
     cal: '<svg width="13" height="13" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -291,19 +365,22 @@
         <div class="seg filters" id="filters" style="--n:3;--i:0">${FILTERS.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="false">${l}</button>`).join('')}</div>
         <div id="tlist"></div>
         <form class="quick" id="quick" autocomplete="off">
-          <div class="quick-w">${I.plus}<input class="inp" id="quick-in" placeholder="Nowe zadanie, np. „siłownia jutro 18:00”" enterkeyhint="done" maxlength="200"></div>
+          <span class="qtag" id="qtag" hidden></span>
+          <div class="quick-w">${I.plus}<input class="inp" id="quick-in" placeholder="Nowe zadanie, np. „siłownia co czwartek”" enterkeyhint="done" maxlength="200"><button type="button" class="qrep" id="qrep" aria-label="Powtarzaj">${I.repeat}</button></div>
           <button class="go" type="submit" aria-label="Dodaj">${I.send}</button>
         </form>`;
       const qi = $('#quick-in'), qf = $('#quick');
-      qi.addEventListener('input', () => qf.classList.toggle('has', !!qi.value.trim()));
+      qi.addEventListener('input', () => { qf.classList.toggle('has', !!qi.value.trim()); quickTag(); });
+      $('#qrep').addEventListener('click', () => { vib(); quickRepSheet(); });
+      $('#qtag').addEventListener('click', e => { if (e.target.closest('.x') && ui.qRep) { vib(); ui.qRep = null; quickTag(); } });
       qf.addEventListener('submit', e => {
         e.preventDefault();
         const p = parseQuick(qi.value);
         if (!p.title) return;
-        if (!p.due && ui.filter === 'today') p.due = todayS();
-        const t = { id: uid(), title: p.title, notes: '', due: p.due, time: p.time, prio: 0, done: false, doneAt: null, created: Date.now(), ev: null };
+        const fit = fitRep(ui.qRep || p.rep, p.due || (ui.filter === 'today' || ui.qRep || p.rep ? todayS() : null));
+        const t = { id: uid(), title: p.title, notes: '', due: fit.due, time: p.time, prio: 0, rep: fit.rep, done: false, doneAt: null, created: Date.now(), ev: null };
         state.todos.push(t); save();
-        qi.value = ''; qf.classList.remove('has');
+        qi.value = ''; qf.classList.remove('has'); ui.qRep = null; quickTag();
         vib(8);
         if (ui.filter === 'done' || (ui.filter === 'today' && t.due && t.due > todayS())) setFilter('planned');
         renderHero(); renderList({ fresh: t.id });
@@ -330,6 +407,20 @@
     const tm = s.match(/\s(?:o|na|godz\.?)?\s*(\d{1,2})[:.](\d{2})(?=\s)/i) || s.match(/\s(?:o|na)\s+(\d{1,2})(?=\s)/i);
     if (tm) { const h = +tm[1], m = +(tm[2] || 0); if (h < 24 && m < 60) { time = `${pad(h)}:${pad(m)}`; s = s.replace(tm[0], ' '); } }
     const t = todayS();
+    let rep = null;
+    const DAYF = ['niedziel[aęe]', 'poniedziałek|poniedziałki', 'wtorek|wtorki', 'środ[aęy]', 'czwartek|czwartki', 'piątek|piątki', 'sobot[aęy]'];
+    const PLUR = 'niedziele|poniedziałki|wtorki|środy|czwartki|piątki|soboty';
+    const ALL = DAYF.join('|');
+    const dayIdx = w => DAYF.findIndex(f => new RegExp(`^(?:${f})$`, 'i').test(w));
+    const list = `(?:${ALL})(?:\\s*(?:,|i|oraz)\\s*(?:${ALL}))*`;
+    const rm = s.match(new RegExp(`\\s(?:co|w\\s+każd[yą]|we\\s+każd[yą]|każd[yą])\\s+(${list})(?=\\s)`, 'i')) || s.match(new RegExp(`\\s(?:w|we)\\s+((?:${PLUR})(?:\\s*(?:,|i|oraz)\\s*(?:${ALL}))*)(?=\\s)`, 'i'));
+    if (rm) {
+      const days = [...new Set(rm[1].split(/\s*(?:,|\si\s|\soraz\s)\s*/i).map(w => dayIdx(w.trim())).filter(i => i >= 0))];
+      if (days.length) { rep = { f: 'weekly', days }; s = s.replace(rm[0], ' '); }
+    }
+    const simple = [[/\s(?:codziennie|co\s+dzień|każdego\s+dnia)(?=\s)/i, { f: 'daily' }], [/\s(?:w\s+)?dni\s+robocze(?=\s)/i, { f: 'workdays' }],
+      [/\s(?:w\s+weekendy|(?:co|w\s+każdy|każdy)\s+weekend)(?=\s)/i, { f: 'weekly', days: [6, 0] }], [/\sco\s+tydzień(?=\s)/i, { f: 'weekly' }], [/\sco\s+miesiąc(?=\s)/i, { f: 'monthly' }]];
+    if (!rep) for (const [re, r] of simple) if (re.test(s)) { rep = { ...r }; s = s.replace(re, ' '); break; }
     const rules = [[/\s(dziś|dzisiaj)(?=\s)/i, t], [/\spojutrze(?=\s)/i, addDays(t, 2)], [/\sjutro(?=\s)/i, addDays(t, 1)]];
     for (const [re, d] of rules) if (re.test(s)) { due = d; s = s.replace(re, ' '); break; }
     if (!due) {
@@ -340,7 +431,34 @@
       }
     }
     if (time && !due) due = t;
-    return { title: s.trim().replace(/\s+/g, ' '), due, time };
+    return { title: s.trim().replace(/\s+/g, ' '), due, time, rep };
+  }
+
+  // znacznik reguły powtarzania nad polem „Nowe zadanie” (wybranej przyciskiem albo rozpoznanej w tekście)
+  function quickTag() {
+    const tag = $('#qtag'); if (!tag) return;
+    const typed = $('#quick-in').value.trim() ? parseQuick($('#quick-in').value).rep : null;
+    const r = ui.qRep || typed;
+    $('#qrep').classList.toggle('on', !!ui.qRep);
+    $('#quick').classList.toggle('rep', !!r);
+    if (!r) { if (!tag.hidden) { tag.classList.add('out'); clearTimeout(quickTag.t); quickTag.t = setTimeout(() => { tag.hidden = true; tag.classList.remove('out'); }, 260); } return; }
+    clearTimeout(quickTag.t); tag.classList.remove('out');
+    const lbl = repLabel(fitRep(r, null).rep);
+    tag.innerHTML = `${I.repeat.replace(/16/g, '13')}<span>${esc(cap(lbl))}</span>${ui.qRep ? `<button type="button" class="x" aria-label="Bez powtarzania">${I.x.replace(/16/g, '12')}</button>` : ''}`;
+    if (tag.hidden) { tag.hidden = false; tag.style.animation = 'none'; void tag.offsetWidth; tag.style.animation = ''; }
+  }
+  function quickRepSheet() {
+    let pk;
+    openSheet({
+      title: 'Powtarzaj',
+      html: `<p class="note rep-note">Po odhaczeniu zadanie od razu pojawi się na kolejny termin.</p>
+        <div class="opt col rep" id="qr-box">${repPickerHtml(ui.qRep)}</div>
+        <div class="actions"><button class="btn primary" id="qr-ok">Gotowe</button></div>`,
+      mount(b, sh) {
+        pk = repPicker($('#qr-box', b), ui.qRep, () => new Date().getDay());
+        $('#qr-ok', b).addEventListener('click', () => { vib(8); ui.qRep = pk.get(); sh.close(); quickTag(); setTimeout(() => $('#quick-in').focus(), 300); });
+      },
+    });
   }
 
   function renderHero() {
@@ -372,6 +490,7 @@
     if (t.time) chips.push(`<span class="chip ${t.due === today && !t.done ? 'blue' : ''}">${I.clock}${t.time}</span>`);
     if (t.prio === 2) chips.push(`<span class="chip white">${I.flag}Pilne</span>`);
     else if (t.prio === 1) chips.push(`<span class="chip blue">${I.flag}Ważne</span>`);
+    if (t.rep) chips.push(`<span class="chip blue">${I.repeat.replace(/16/g, '13')}${esc(repLabel(t.rep))}</span>`);
     if (t.ev) chips.push(`<span class="chip">${I.cal}iPhone</span>`);
     if (t.notes) chips.push(`<span class="chip">${I.note}notatka</span>`);
     return `<div class="task ${t.prio ? 'p' + t.prio : ''} ${t.done ? 'done' : ''}" data-id="${t.id}">
@@ -452,6 +571,17 @@
   function toggleTask(t, row, after) {
     const done = !t.done;
     t.done = done; t.doneAt = done ? Date.now() : null;
+    // zadanie powtarzalne: odhaczone zostaje w „Zrobione”, a reguła przechodzi na nową kopię z kolejnym terminem
+    let next = null;
+    const rep = done && t.rep ? t.rep : null;
+    if (rep) {
+      const today = todayS(), y = addDays(today, -1);
+      const from = !t.due || t.due < y ? y : t.due;
+      next = { ...t, id: uid(), due: nextDue(rep, from, false), done: false, doneAt: null, created: Date.now(), ev: null };
+      t.rep = null;
+      state.todos.push(next);
+      if (t.ev) syncTaskEvent(next, true);
+    }
     save();
     const chk = row.querySelector('.chk');
     chk.classList.toggle('on', done);
@@ -461,7 +591,19 @@
       chk.classList.remove('pop'); void chk.offsetWidth; chk.classList.add('pop');
       row.classList.remove('checking'); void row.offsetWidth; row.classList.add('checking');
       burst(chk); vib(14);
-      toast(`Zrobione: ${t.title.length > 28 ? t.title.slice(0, 27) + '…' : t.title}`, { action: { label: 'Cofnij', fn: () => { t.done = false; t.doneAt = null; save(); refreshAll(); } } });
+      const short = t.title.length > 28 ? t.title.slice(0, 27) + '…' : t.title;
+      toast(next ? `Zrobione · następne: ${relDay(next.due).toLowerCase()}` : `Zrobione: ${short}`, {
+        action: {
+          label: 'Cofnij', fn: () => {
+            t.done = false; t.doneAt = null;
+            if (next) {
+              t.rep = rep; state.todos = state.todos.filter(x => x.id !== next.id);
+              if (next.ev) deleteEventRaw(next.ev.href, null, 'all').catch(() => { });
+            }
+            save(); refreshAll();
+          },
+        },
+      });
     } else vib(6);
     renderHero();
     clearTimeout(relayT);
@@ -471,7 +613,7 @@
   /* ---------- arkusz zadania ---------- */
   function taskSheet(t, preset = {}) {
     const isNew = !t;
-    const d = t ? { ...t } : { title: '', notes: '', due: preset.due ?? null, time: null, prio: 0, ev: null };
+    const d = t ? { ...t } : { title: '', notes: '', due: preset.due ?? null, time: null, prio: 0, rep: null, ev: null };
     const canCal = cal.conn === true && writableCals().length > 0;
     let wantCal = !!d.ev || (isNew && !!state.cfg.taskToCal && canCal);
     const qd = [['Dziś', todayS()], ['Jutro', addDays(todayS(), 1)], ['Za tydzień', addDays(todayS(), 7)], ['Bez terminu', null]];
@@ -485,6 +627,7 @@
           <div class="opt">${I.clock.replace(/13/g, '20')}<span class="lbl">Godzina</span><input type="time" id="ts-time" value="${d.time || ''}"><button type="button" class="clr" data-clr="time" aria-label="Usuń godzinę">${I.x}</button></div>
           <div class="opt ${canCal || d.ev ? '' : 'dim'}" id="ts-calrow">${I.apple.replace(/22/g, '20')}<span class="lbl">Dodaj do kalendarza iPhone'a<small id="ts-calhint"></small></span><span class="sw ${wantCal ? 'on' : ''}" id="ts-cal">${HAP}</span></div>
         </div></div>
+        <div class="opt col rep" id="ts-rep"><div class="rep-h">${I.repeat.replace(/16/g, '20')}<span class="lbl">Powtarzaj<small id="ts-rephint"></small></span></div>${repPickerHtml(d.rep)}</div>
         <div class="opt">${I.flag.replace(/12/g, '18')}<span class="lbl">Priorytet</span><div class="prio" id="ts-prio">${['Brak', 'Ważne', 'Pilne'].map((l, i) => `<button type="button" data-p="${i}" aria-pressed="${(d.prio || 0) === i}">${l}</button>`).join('')}</div></div>
         <label class="field"><span>Notatka</span><textarea id="ts-notes" rows="3" placeholder="Szczegóły, link, lista…">${esc(d.notes)}</textarea></label>
         <p class="form-err" id="ts-err" hidden></p>
@@ -498,7 +641,10 @@
           sw.classList.toggle('on', wantCal);
           $('#ts-calhint', b).textContent = cal.conn !== true ? 'Najpierw połącz kalendarz w ustawieniach'
             : wantCal ? (time.value ? 'Wydarzenie 30 min z przypomnieniem' : 'Wydarzenie całodniowe') : 'Zadanie pojawi się też na iPhonie';
+          const r = pk?.get(), f = r && fitRep(r, due.value || null);
+          $('#ts-rephint', b).textContent = f ? `${cap(repLabel(f.rep))} · ${f.due === due.value ? 'od' : 'najbliżej'} ${relDay(f.due).toLowerCase()}` : 'Jednorazowe zadanie';
         };
+        const pk = repPicker($('#ts-rep', b), d.rep, () => parseYmd(due.value || todayS()).getDay(), sync);
         sync();
         $('#ts-qd', b).addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; vib(); due.value = x.dataset.v; sync(); });
         due.addEventListener('input', sync); time.addEventListener('input', sync);
@@ -515,7 +661,8 @@
           const v = title.value.trim();
           if (!v) { title.focus(); title.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 300 }); return; }
           const x = t || { id: uid(), done: false, doneAt: null, created: Date.now(), ev: null };
-          Object.assign(x, { title: v, notes: $('#ts-notes', b).value.trim(), due: due.value || null, time: due.value && time.value ? time.value : null, prio });
+          const fit = fitRep(pk.get(), due.value || null);
+          Object.assign(x, { title: v, notes: $('#ts-notes', b).value.trim(), due: fit.due, time: fit.due && time.value ? time.value : null, prio, rep: fit.rep });
           if (isNew) state.todos.push(x);
           if (isNew && cal.conn === true && x.due) { state.cfg.taskToCal = wantCal; }
           save(); sh.close(); vib(10);
@@ -986,7 +1133,7 @@
         ${calHtml}
         <div class="sec-h"><span>Konto</span></div>
         <button class="btn danger wide" id="st-out">Wyloguj się</button>
-        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 7</p>`,
+        <p class="note" style="text-align:center;margin-top:18px">Grochu Plan · wersja 8</p>`,
       mount(b, sh) {
         $('#st-conn', b)?.addEventListener('click', () => connectSheet());
         $('#st-ref', b)?.addEventListener('click', async () => { vib(); sh.close(); if (await loadMonth(ui.month, true)) toast('Kalendarz odświeżony'); });
